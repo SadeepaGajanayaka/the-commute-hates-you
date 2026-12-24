@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Commute Hates You — 30 Levels</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <canvas id="game-canvas" aria-label="The Commute Hates You 3D Game"></canvas>
+
+    <!-- HUD -->
+    <div id="hud" class="hud hidden">
+      <div class="hud-top">
+        <div class="stat-group">
+          <div class="pill pill-level" title="Current Level">
+            <span id="hud-level">LVL 1/30</span>
+          </div>
+          <div class="pill pill-deaths" title="Deaths on This Level">
+            <span class="pill-icon">💀</span>
+            <span id="hud-deaths">0</span>
+          </div>
+          <div class="pill pill-timer" title="Level Time">
+            <span class="pill-icon">⏱</span>
+            <span id="hud-timer">00:00.0</span>
+          </div>
+          <div class="pill pill-cp" title="Current Checkpoint">
+            <span class="pill-icon">🚩</span>
+            <span id="hud-cp">Start</span>
+          </div>
+        </div>
+
+        <div class="progress-wrap" aria-label="Distance to Bus Stop">
+          <div class="progress-labels">
+            <span>HOME</span>
+            <span id="hud-level-name">A Nice Morning Walk</span>
+            <span>🚌 BUS</span>
+          </div>
+          <div class="progress-track" id="hud-progress-track">
+            <div id="hud-progress-fill" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="action-group">
+          <button id="btn-hud-levels" class="icon-btn" type="button" title="Level Select (L)" aria-label="Level Select">🗺</button>
+          <button id="btn-mute" class="icon-btn" type="button" title="Toggle Sound (M)" aria-label="Toggle Sound">🔊</button>
+          <button id="btn-restart-cp" class="icon-btn" type="button" title="Respawn at Checkpoint (R)" aria-label="Respawn">↺</button>
+          <button id="btn-reset-run" class="icon-btn" type="button" title="Restart Level" aria-label="Restart Level">🏠</button>
+        </div>
+      </div>
+
+      <!-- Sarcastic Narrator Toast -->
+      <div id="narrator-box" class="narrator-box" aria-live="polite">
+        <span class="narrator-badge" id="narrator-badge">NEIGHBORHOOD</span>
+        <p id="narrator-text"></p>
+      </div>
+
+      <!-- Death Banner -->
+      <div id="death-banner" class="death-banner hidden">
+        <div id="death-title" class="death-title">BONKED!</div>
+        <div id="death-sub" class="death-sub">Press Space or R to try again</div>
+      </div>
+
+      <!-- Controls Hint -->
+      <div id="controls-hint" class="controls-hint">
+        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / Arrows Move</span>
+        <span><kbd>Space</kbd> Jump</span>
+        <span><kbd>Shift</kbd> Sprint</span>
+        <span><kbd>Q</kbd><kbd>E</kbd> / Drag Camera</span>
+        <span><kbd>R</kbd> Quick Retry</span>
+      </div>
+    </div>
+
+    <!-- Title Screen Overlay -->
+    <div id="title-overlay" class="overlay">
+      <div class="card title-card">
+        <div class="eyebrow">30-LEVEL 3D RAGE-COMEDY CAMPAIGN</div>
+        <h1 class="game-title">
+          THE COMMUTE<br /><span>HATES YOU</span>
+        </h1>
+        <p class="subtitle">
+          <strong>30 mornings</strong> across <strong>6 chaotic districts</strong>. All you have to do is walk to the bus stop.
+          <br />
+          <em>Nothing could possibly go wrong.</em>
+        </p>
+
+        <div class="controls-grid">
+          <div class="ctrl-item"><kbd>WASD</kbd> / <kbd>↑↓←→</kbd><span>Walk</span></div>
+          <div class="ctrl-item"><kbd>Space</kbd><span>Jump</span></div>
+          <div class="ctrl-item"><kbd>Shift</kbd><span>Sprint</span></div>
+          <div class="ctrl-item"><kbd>Drag</kbd> / <kbd>Q E</kbd><span>Turn Camera</span></div>
+        </div>
+
+        <div class="title-actions">
+          <button id="btn-play" class="primary-btn" type="button">
+            START LEVEL 1 →
+          </button>
+          <button id="btn-open-levels" class="secondary-btn" type="button">
+            🗺 SELECT LEVEL (30)
+          </button>
+        </div>
+
+        <div id="campaign-progress" class="best-stats"></div>
+      </div>
+    </div>
+
+    <!-- 30-Level Select Overlay -->
+    <div id="levels-overlay" class="overlay hidden">
+      <div class="card levels-card">
+        <div class="levels-header">
+          <div>
+            <div class="eyebrow" style="margin-bottom: 6px;">30 DAYS OF COMMUTE SPITE</div>
+            <h2 class="levels-title">SELECT YOUR COMMUTE</h2>
+          </div>
+          <div class="levels-header-actions">
+            <button id="btn-unlock-all" class="chip-btn" type="button">🔓 Unlock All 30</button>
+            <button id="btn-close-levels" class="icon-btn" type="button" aria-label="Close">✕</button>
+          </div>
+        </div>
+
+        <div id="levels-list" class="levels-list"></div>
+      </div>
+    </div>
+
+    <!-- Victory Overlay -->
+    <div id="victory-overlay" class="overlay hidden">
+      <div class="card victory-card">
+        <div id="win-eyebrow" class="eyebrow">🚌 LEVEL 1 / 30 CLEARED</div>
+        <h2 id="win-title" class="victory-title">YOU CAUGHT THE BUS!</h2>
+        <p id="victory-quips" class="subtitle"></p>
+
+        <div class="score-grid">
+          <div class="score-box">
+            <span class="score-label">TIME</span>
+            <strong id="win-time">00:00.0</strong>
+          </div>
+          <div class="score-box">
+            <span class="score-label">DEATHS</span>
+            <strong id="win-deaths">0</strong>
+          </div>
+          <div class="score-box grade-box">
+            <span class="score-label">GRADE</span>
+            <strong id="win-grade">S</strong>
+          </div>
+        </div>
+
+        <div class="victory-actions">
+          <button id="btn-next-level" class="primary-btn" type="button">NEXT LEVEL →</button>
+          <div class="victory-sub-actions">
+            <button id="btn-play-again" class="secondary-btn" type="button">REPLAY ↻</button>
+            <button id="btn-win-levels" class="secondary-btn" type="button">🗺 LEVELS</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
