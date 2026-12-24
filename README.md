@@ -1,5 +1,7 @@
 # The Commute Hates You 🚌💀
 
+**▶ [Play Live in Your Browser](https://sadeepagajanayaka.github.io/the-commute-hates-you/)**
+
 A 3D low-poly **rage-comedy** walking simulator inspired by *Trees Hate You*, built with **Three.js**, **Vite**, and a zero-asset procedural **Web Audio** sound engine.
 
 All you have to do is walk to the bus stop across **30 levels** and **6 themed districts**. *Nothing could possibly go wrong.*
@@ -44,3 +46,4 @@ Then open http://127.0.0.1:5173/ in your browser.
 npm run build
 npm run preview
 ```
+
