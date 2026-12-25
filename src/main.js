@@ -14,10 +14,17 @@ const levelsOverlay = document.getElementById('levels-overlay');
 const victoryOverlay = document.getElementById('victory-overlay');
 const deathBanner = document.getElementById('death-banner');
 const deathTitle = document.getElementById('death-title');
+const deathSub = document.getElementById('death-sub');
 const narratorBox = document.getElementById('narrator-box');
 const narratorBadge = document.getElementById('narrator-badge');
 const narratorText = document.getElementById('narrator-text');
 const controlsHint = document.getElementById('controls-hint');
+
+const touchControls = document.getElementById('touch-controls');
+const joyZone = document.getElementById('joy-zone');
+const joyBase = document.getElementById('joy-base');
+const joyKnob = document.getElementById('joy-knob');
+const btnTouchJump = document.getElementById('btn-touch-jump');
 
 const hudLevel = document.getElementById('hud-level');
 const hudDeaths = document.getElementById('hud-deaths');
@@ -105,7 +112,13 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color('#87ceeb');
 scene.fog = new THREE.Fog('#b8e2f8', 42, 130);
 
-const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 240);
+let isPortrait = window.innerHeight > window.innerWidth;
+const camera = new THREE.PerspectiveCamera(
+  isPortrait ? 68 : 58,
+  window.innerWidth / window.innerHeight,
+  0.1,
+  240
+);
 
 const hemi = new THREE.HemisphereLight('#e0f2fe', '#6cc551', 0.85);
 scene.add(hemi);
@@ -261,6 +274,7 @@ function loadLevel(levelId, enterPlay = false) {
 }
 
 function handleLevelVictory() {
+  resetJoystick();
   gameState = 'victory';
   deathBanner.classList.add('hidden');
   hud.classList.add('hidden');
@@ -399,6 +413,7 @@ function renderLevelSelect() {
 }
 
 function openLevelSelect() {
+  resetJoystick();
   prevStateBeforeModal = gameState;
   renderLevelSelect();
   titleOverlay.classList.add('hidden');
@@ -418,7 +433,7 @@ function closeLevelSelect() {
   }
 }
 
-// --- Input ---
+// --- Input (Keyboard + Multi-Touch Virtual Joystick & Jump) ---
 const input = {
   forward: false,
   backward: false,
@@ -427,7 +442,120 @@ const input = {
   sprint: false,
   camLeft: false,
   camRight: false,
+  joyX: 0,
+  joyZ: 0,
 };
+
+let touchModeEnabled = false;
+function enableTouchMode() {
+  if (touchModeEnabled) return;
+  touchModeEnabled = true;
+  document.body.classList.add('is-touch');
+  touchControls.classList.remove('hidden');
+  if (deathSub) deathSub.textContent = 'Tap JUMP or here to try again';
+}
+
+const initialTouchDetected =
+  window.matchMedia('(pointer: coarse)').matches ||
+  'ontouchstart' in window ||
+  navigator.maxTouchPoints > 0 ||
+  new URLSearchParams(window.location.search).get('touch') === '1';
+
+if (initialTouchDetected) {
+  enableTouchMode();
+}
+
+// Unlock Web Audio on first touch / pointer interaction (iOS Safari)
+window.addEventListener(
+  'pointerdown',
+  (e) => {
+    sfx.init();
+    if (e.pointerType === 'touch') {
+      enableTouchMode();
+    }
+  },
+  { passive: true }
+);
+
+// Virtual Analog Joystick (left thumb)
+let joyPointerId = null;
+let joyCenterX = 0;
+let joyCenterY = 0;
+
+function updateJoystickFromPoint(clientX, clientY) {
+  const maxR = Math.max(36, joyBase.clientWidth * 0.38);
+  const dx = clientX - joyCenterX;
+  const dy = clientY - joyCenterY;
+  const dist = Math.hypot(dx, dy);
+  const clamped = Math.min(dist, maxR);
+  const angle = Math.atan2(dy, dx);
+  const nx = dist > 0 ? Math.cos(angle) * (clamped / maxR) : 0;
+  const ny = dist > 0 ? Math.sin(angle) * (clamped / maxR) : 0;
+
+  input.joyX = nx;
+  input.joyZ = ny;
+  hasMovedOnce = true;
+
+  joyKnob.style.transform = `translate3d(${(nx * maxR).toFixed(1)}px, ${(ny * maxR).toFixed(1)}px, 0)`;
+  joyBase.classList.toggle('sprinting', Math.hypot(nx, ny) >= 0.85);
+}
+
+function resetJoystick() {
+  joyPointerId = null;
+  input.joyX = 0;
+  input.joyZ = 0;
+  joyKnob.style.transform = 'translate3d(0px, 0px, 0px)';
+  joyBase.classList.remove('sprinting');
+}
+
+joyZone.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  enableTouchMode();
+  if (joyPointerId !== null) return;
+  joyPointerId = e.pointerId;
+  joyZone.setPointerCapture(e.pointerId);
+  const rect = joyBase.getBoundingClientRect();
+  joyCenterX = rect.left + rect.width * 0.5;
+  joyCenterY = rect.top + rect.height * 0.5;
+  updateJoystickFromPoint(e.clientX, e.clientY);
+});
+
+joyZone.addEventListener('pointermove', (e) => {
+  if (e.pointerId !== joyPointerId) return;
+  e.preventDefault();
+  updateJoystickFromPoint(e.clientX, e.clientY);
+});
+
+joyZone.addEventListener('pointerup', (e) => {
+  if (e.pointerId === joyPointerId) resetJoystick();
+});
+joyZone.addEventListener('pointercancel', (e) => {
+  if (e.pointerId === joyPointerId) resetJoystick();
+});
+
+// Touch JUMP button (right thumb — instant response on pointerdown)
+btnTouchJump.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  sfx.init();
+  btnTouchJump.classList.add('pressed');
+  if (gameState === 'dead') {
+    respawnAtCheckpoint();
+  } else if (gameState === 'playing') {
+    player.requestJump();
+  }
+});
+const releaseJumpBtn = () => btnTouchJump.classList.remove('pressed');
+btnTouchJump.addEventListener('pointerup', releaseJumpBtn);
+btnTouchJump.addEventListener('pointercancel', releaseJumpBtn);
+btnTouchJump.addEventListener('pointerleave', releaseJumpBtn);
+
+// Tap Death Banner to instant retry
+deathBanner.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  if (gameState === 'dead') respawnAtCheckpoint();
+});
 
 window.addEventListener('keydown', (e) => {
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
@@ -539,19 +667,31 @@ window.addEventListener('keyup', (e) => {
   }
 });
 
+let dragPointerId = null;
 canvas.addEventListener('pointerdown', (e) => {
+  if (e.pointerId === joyPointerId) return;
   isDragging = true;
+  dragPointerId = e.pointerId;
   lastPointerX = e.clientX;
 });
 window.addEventListener('pointermove', (e) => {
-  if (!isDragging || gameState === 'title') return;
+  if (!isDragging || e.pointerId !== dragPointerId || gameState === 'title') return;
   const dx = e.clientX - lastPointerX;
   lastPointerX = e.clientX;
   cameraYaw -= dx * 0.0055;
   cameraYaw = Math.max(-0.85, Math.min(0.85, cameraYaw));
 });
-window.addEventListener('pointerup', () => {
-  isDragging = false;
+window.addEventListener('pointerup', (e) => {
+  if (e.pointerId === dragPointerId) {
+    isDragging = false;
+    dragPointerId = null;
+  }
+});
+window.addEventListener('pointercancel', (e) => {
+  if (e.pointerId === dragPointerId) {
+    isDragging = false;
+    dragPointerId = null;
+  }
 });
 
 // Buttons
@@ -580,6 +720,8 @@ btnRestartCp.addEventListener('click', () => {
 btnResetRun.addEventListener('click', () => loadLevel(currentLevelId, true));
 
 window.addEventListener('resize', () => {
+  isPortrait = window.innerHeight > window.innerWidth;
+  camera.fov = isPortrait ? 68 : 58;
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
@@ -689,8 +831,8 @@ function animate() {
   sun.target.position.set(player.pos.x, 0, player.pos.z - 6);
   sun.target.updateMatrixWorld();
 
-  const camDist = 8.8;
-  const camHeight = 4.6;
+  const camDist = isPortrait ? 10.6 : 8.8;
+  const camHeight = isPortrait ? 5.2 : 4.6;
   const desiredCamPos = new THREE.Vector3(
     player.pos.x + Math.sin(cameraYaw) * camDist,
     Math.max(1.8, player.pos.y + camHeight),

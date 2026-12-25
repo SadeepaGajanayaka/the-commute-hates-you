@@ -2,7 +2,12 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <title>The Commute Hates You — 30 Levels</title>
     <link rel="stylesheet" href="/src/style.css" />
   </head>
@@ -51,7 +56,7 @@
 
       <!-- Sarcastic Narrator Toast -->
       <div id="narrator-box" class="narrator-box" aria-live="polite">
-        <span class="narrator-badge" id="narrator-badge">NEIGHBORHOOD</span>
+        <span class="narrator-badge" id="narrator-badge">DAY 1</span>
         <p id="narrator-text"></p>
       </div>
 
@@ -61,13 +66,29 @@
         <div id="death-sub" class="death-sub">Press Space or R to try again</div>
       </div>
 
-      <!-- Controls Hint -->
+      <!-- Desktop Controls Hint -->
       <div id="controls-hint" class="controls-hint">
         <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / Arrows Move</span>
         <span><kbd>Space</kbd> Jump</span>
         <span><kbd>Shift</kbd> Sprint</span>
         <span><kbd>Q</kbd><kbd>E</kbd> / Drag Camera</span>
         <span><kbd>R</kbd> Quick Retry</span>
+      </div>
+
+      <!-- Mobile Touch Controls (auto-shown on touch devices) -->
+      <div id="touch-controls" class="touch-controls hidden" aria-label="Touch Game Controls">
+        <div id="joy-zone" class="joy-zone">
+          <div id="joy-base" class="joy-base">
+            <div id="joy-knob" class="joy-knob"></div>
+          </div>
+          <span class="touch-label">MOVE / SPRINT</span>
+        </div>
+
+        <div class="touch-right">
+          <button id="btn-touch-jump" class="touch-jump-btn" type="button" aria-label="Jump">
+            JUMP
+          </button>
+        </div>
       </div>
     </div>
 
@@ -84,11 +105,16 @@
           <em>Nothing could possibly go wrong.</em>
         </p>
 
-        <div class="controls-grid">
+        <div class="controls-grid desktop-only-grid">
           <div class="ctrl-item"><kbd>WASD</kbd> / <kbd>↑↓←→</kbd><span>Walk</span></div>
           <div class="ctrl-item"><kbd>Space</kbd><span>Jump</span></div>
           <div class="ctrl-item"><kbd>Shift</kbd><span>Sprint</span></div>
           <div class="ctrl-item"><kbd>Drag</kbd> / <kbd>Q E</kbd><span>Turn Camera</span></div>
+        </div>
+
+        <div class="controls-grid touch-only-grid">
+          <div class="ctrl-item"><kbd>🕹 Stick</kbd><span>Walk &amp; Sprint</span></div>
+          <div class="ctrl-item"><kbd>JUMP</kbd><span>Jump / Retry</span></div>
         </div>
 
         <div class="title-actions">

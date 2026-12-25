@@ -33,12 +33,12 @@ All you have to do is walk to the bus stop across **30 levels** and **6 themed d
 
 ## Controls
 
-| Key | Action |
+| Key / Touch | Action |
 | --- | --- |
-| `W A S D` / Arrow Keys | Move |
-| `Space` | Jump (also Next Level / Retry) |
+| `W A S D` / Arrow Keys / **Left Virtual Stick** | Move (push stick to edge to sprint) |
+| `Space` / **Right JUMP Button** | Jump (also Next Level / Retry) |
 | `Shift` | Sprint |
-| `Q` / `E` or Click-Drag | Rotate Camera |
+| `Q` / `E` or Click/Touch-Drag | Rotate Camera |
 | `R` | Quick Retry at Checkpoint |
 | `L` | Open Level Select |
 | `M` | Mute / Unmute Audio |

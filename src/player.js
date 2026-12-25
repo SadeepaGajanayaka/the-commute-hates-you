@@ -229,24 +229,25 @@ export class Player {
       return;
     }
 
-    // Input direction relative to camera yaw
-    let ix = 0;
-    let iz = 0;
+    // Input direction relative to camera yaw (supports keyboard + analog touch joystick)
+    let ix = input.joyX || 0;
+    let iz = input.joyZ || 0;
     if (input.left) ix -= 1;
     if (input.right) ix += 1;
     if (input.forward) iz -= 1;
     if (input.backward) iz += 1;
 
-    const moving = ix !== 0 || iz !== 0;
-    const sprinting = input.sprint && moving;
-    const maxSpeed = sprinting ? 9.8 : 6.7;
+    const rawMag = Math.hypot(ix, iz);
+    const moving = rawMag > 0.08;
+    const clampedMag = Math.min(1, rawMag);
+    const sprinting = (input.sprint || rawMag >= 0.85) && moving;
+    const maxSpeed = (sprinting ? 9.8 : 6.7) * (rawMag > 0.08 ? Math.max(0.45, clampedMag) : 1);
 
     let moveX = 0;
     let moveZ = 0;
     if (moving) {
-      const len = Math.hypot(ix, iz);
-      ix /= len;
-      iz /= len;
+      ix /= rawMag;
+      iz /= rawMag;
       const cos = Math.cos(cameraYaw);
       const sin = Math.sin(cameraYaw);
       moveX = ix * cos + iz * sin;
