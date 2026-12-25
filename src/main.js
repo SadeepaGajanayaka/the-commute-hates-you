@@ -585,9 +585,27 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
-// Boot Level 1 (or current unlocked level) behind title screen
+// Boot Level 1 (or URL-requested level/preview) behind title screen
 refreshTitleSummary();
-loadLevel(saveData.unlockedLevel, false);
+const urlParams = new URLSearchParams(window.location.search);
+const queryLevel = parseInt(urlParams.get('level') || '', 10);
+const queryPreview = urlParams.get('preview');
+const queryZ = parseFloat(urlParams.get('z') || '');
+
+if (queryLevel >= 1 && queryLevel <= LEVELS.length) {
+  loadLevel(queryLevel, true);
+  if (Number.isFinite(queryZ)) {
+    player.pos.set(0, 0, queryZ);
+    player._syncMesh();
+    camCurrentPos.set(0, 4.6, queryZ + 8.8);
+    camTarget.set(0, 1.45, queryZ - 2.2);
+  }
+} else {
+  loadLevel(saveData.unlockedLevel, false);
+  if (queryPreview === 'levels') {
+    openLevelSelect();
+  }
+}
 
 // --- Main Loop ---
 const clock = new THREE.Clock();

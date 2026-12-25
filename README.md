@@ -6,6 +6,18 @@ A 3D low-poly **rage-comedy** walking simulator inspired by *Trees Hate You*, bu
 
 All you have to do is walk to the bus stop across **30 levels** and **6 themed districts**. *Nothing could possibly go wrong.*
 
+![The Commute Hates You — Level 1 Sunny Suburbia](screenshots/suburbia-gameplay.png)
+
+## Screenshots
+
+| Title Screen | 30-Level Campaign Select |
+| :---: | :---: |
+| ![Title Screen](screenshots/title.png) | ![30-Level Select](screenshots/level-select.png) |
+
+| Chapter 4: Rainy Evening | Chapter 5: Neon Night Shift |
+| :---: | :---: |
+| ![Rainy Evening Gameplay](screenshots/rainy-evening.png) | ![Neon Night Shift Gameplay](screenshots/neon-night.png) |
+
 ## Features
 
 - **30 Handcrafted Levels across 6 Districts:**
@@ -46,4 +58,3 @@ Then open http://127.0.0.1:5173/ in your browser.
 npm run build
 npm run preview
 ```
-
